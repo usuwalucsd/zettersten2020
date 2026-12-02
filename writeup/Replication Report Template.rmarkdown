@@ -1,0 +1,356 @@
+---
+title: "Replication of Sampling to Learn Words by Zettersten & Saffran (2020, Developmental Science)"
+author: "Urvi Suwal (usuwal@ucsd.edu)"
+date: "`r format(Sys.time(), '%B %d, %Y')`"
+format:
+  html:
+    toc: true
+    toc_depth: 3
+---
+
+<!-- Replication reports should all use this template to standardize reporting across projects.  These reports will be public supplementary materials that accompany the summary report(s) of the aggregate results. -->
+
+## Introduction
+
+Proposal: 
+
+Zettersten & Saffran (2020) use cross situational learning tasks to understand how learners gather new information for word learning. What do people choose to learn when presented with an uncertainty of new words? Experiment 1 asked what sampling strategies people use for word learning. Specifically, they ask whether adults, when given information to sample from, choose information that reduces referential ambiguity. The results suggest that adults choose the ambiguous word-object pair 62% of the time and active sampling. 
+
+The current study has two central aims: 1) to replicate the findings from experiment 1 using the same paradigm, 2) extend the task design to address whether or not active sampling improves learning. Participants will complete two rounds of the cross situational learning task, each of which includes a training phase, sampling phase, and a test phase. One round will include an active sampling phase (identical to Experiment 1), and the other will include a passive sampling, where the items to learn from are pre-determined. 
+
+## Methods
+
+### Power Analysis
+
+Original effect size, power analysis for samples to achieve 80%, 90%, 95% power to detect that effect size.  Considerations of feasibility for selecting planned sample size.
+```{r}
+# run once 
+# install.packages(c("lme4", "lmerTest", "simr", 'pwr','tidyverse'))
+library(tidyverse)
+library(pwr)
+theme_set(theme_classic(base_size = 14))
+library(lme4)
+library(lmerTest)
+library(simr)
+```
+
+```{r}
+set.seed(10)
+
+# Step 1: one fake dataset with 28 people and 4 sampling trials each, the same design
+# as Experiment 1, and the model fit to it
+pilot_people <- tibble(person = 1:28,
+                       intercept = rnorm(28, 0.62, 0.75)) 
+pilot <- pilot_people |>
+  cross_join(tibble(trial = 1:4)) |>
+  mutate(item = sample(1:8, n(), replace = TRUE),               # which of the 8 aliens was chosen
+         ambiguous = rbinom(n(), 1, plogis(intercept)))         # 1 = chose an ambiguous alien
+
+pilot_fit <- glmer(ambiguous ~ 1 + (1 | person) + (1 | item), data = pilot, family = binomial)
+fixef(pilot_fit) # the effect this fake pilot happened to give
+
+# Step 2: plan for the effect and variability you can justify
+fixef(pilot_fit)["(Intercept)"] <- 0.62
+
+# Step 3a: power with the 28 people in the original study
+powerSim(pilot_fit, test = fixed("(Intercept)", "z"), nsim = 500, progress = FALSE)
+
+# Step 3b: power with 28, 70, and 140 people
+bigger_fit <- extend(pilot_fit, along = "person", n = 100)
+simr_curve <- powerCurve(bigger_fit, test = fixed("(Intercept)", "z"), along = "person",
+                         breaks = c(10, 15, 20, 25, 30, 35, 40, 
+                                    45, 50, 55, 60, 65, 70, 75, 
+                                    80, 85, 95, 100), 
+                         nsim = 500, progress = FALSE)
+simr_curve
+plot(simr_curve)
+
+# samples to achiece 80%, 90%, and 95% power
+power_curve_summary <- summary(simr_curve)
+power_curve_summary
+
+powers <- c(.80, .90, .95)
+sample_size_power <- tibble(power = powers,
+                   num_participants = map_dbl(powers, \(p) min(power_curve_summary$nlevels[power_curve_summary$mean >= p])))
+sample_size_power
+
+ggplot(power_curve_summary, aes(x = nlevels, y = mean*100)) +
+  geom_hline(yintercept = c(80, 90, 95), linetype = "dashed",  color='grey') +
+  geom_line() +
+  ylim(0, 100) +
+  labs(x = "Number of participants", y = "Power")
+```
+```{r}
+
+```
+
+
+### Planned Sample
+
+Participants will be university undergraduates and be recruited via the UC San Diego SONA systems. Participants will be given course credits for participation. This is an online study designed in jsPsych. The exclusion criteria include  1) if they do not pass both the questions in the auditory attention checks, which includes listening to two recordings of a familiar English word (“apple” and “ball”) and typing out the word into a free response text box. For this, we will convert the responses to lower case check their responses, 2) Only native English speakers will be included in the sample. Participants who answer ‘no’ to the demographic question “Is English your first/primary language?” will be excluded. We do not collect partial data, participants who do not complete the experiment will also not be included. 
+
+### Materials
+
+The stimuli will be identical to those used in the original study, which consists of the following – “The objects were eight images of novel ‘alien’ creatures used in previous studies (Partridge et al., 2015). Eight novel words (beppo, finna, guffi, kita, noopy, manu, sibu, tesser) were recorded by a female native speaker of English and normalized in duration and average loudness. The association between each label and its target referent and the roles of the stimuli within a condition were randomized across participants. The stimuli were presented using jsPsych (de Leeuw, 2015). All stimuli and experimental scripts for Experiment 1 and all subsequent experiments can be viewed on the Open Science Framework (OSF) (https://osf.io/udmvh/).” For this project, the experiment will be re-implemented using the latest version of jsPsych 8. 
+
+### Procedure	
+
+The web experiment will be hosted on Github Pages and data will be collected to a Google Drive using the DataPipe plugin. The URL for the experiment will be available once the participant signs up for the study on SONA. 
+
+
+In this experiment, participants will learn 16 novel object-label associations across two blocks. First, participants complete an auditory attention check, which includes two audio recordings (apple, ball). Second, participants complete a short demographic survey (age, gender, English as first/primary language, (if not English) first/primary language, second language, any other spoken languages). Participants then complete two blocks, in each of which they learn 8 novel words. The label and target referent associations are randomized for each participant. In one block, participants get an active sampling phase to learn associations, and in the other get a passive sampling phase. They are instructed that they will learn the names of two sets of aliens across the experiment. The design of this experiment will closely follow the original study, such that each block consists of the following three phases in this order: 
+
+*Training Phase* “Participants completed 24 cross-situational learning trials (two blocks of 12 trials), presented in random order. Participants were instructed that their goal was to learn the association between eight novel labels and their referents. On each trial, participants were presented with two referents and two labels. The labels appeared sequentially in random order, both visually and auditorily. Consequently, the association between a particular label and its referent remained ambiguous on any single trial, but could be disambiguated by aggregating information across trials. Each object and its label occurred six times across the 24 training trials.” Participants will be randomly assigned one of two conditions: Fully Ambiguous or Partially Ambiguous. In the Fully Ambiguous condition “half of the object-label pairs were never disambiguated and half of the object-label pairs were disambiguated across training trials”. For an object-label pair to never be disambiguated means that it always co-occurred, so the learners are not able to work out which object goes with which label. In the Partially Ambiguous condition, “half of the object-label pairs were grouped such that two specific objects co-occurred on 4 out of their 6 occurrences, but each object occurred with a different object from the ambiguous object set on the remaining 2 trials The other four objects were disambiguated as in the Fully Ambiguous condition.” Participants saw each of the 8 individual object-label pairs equally frequently.
+
+*Sampling Phase* Participants complete 4 sampling trials. In each sampling trial, all 8 objects are presented on the screen, in random order. Participants complete either an active sampling phase or a passive sampling phase in each block (sampling condition: active vs passive is within subjects). 
+In the active sampling trials, participants are instructed to choose one of the objects to learn about in a learning trial. The object that they choose is paired with an object-label pair from the remaining, selected at random. In the passive sampling trials, participants are instructed that two object-label pairs will be selected for them to learn again in a learning trial. The passive sampling phase is manipulated between subjects, participants are either assigned to the maximal, minimal, or partial informative passive sampling phase. a) Passive max: four sampling trials present an ambiguous item with a disambiguated item, which is maximally informative because the ambiguous items can be disambiguated, b) passive min: all sampling trials appear so that participants are not learning anything new (ambiguous items remain uncertain), hence minimally helpful, or c) passive mid (partial): half the sampling trials are maximally helpful and half the sampling trials are minimally helpful. Each of the 8 object-label pairs appears exactly once across the four sampling trials. The learning trial that follows the active/passive selection is identical to the training phase. Participants are also reminded in this phase that they will be tested on how well they learned the words later. 
+
+*Test Phase* To determine whether or not each object-label association was learned, participants complete 8 trials of an 8-AFC recognition test. All object-label associations are tested in a random order. In each trial, the 8 objects appear on the screen in a random order for the participants to select from. Participants see the label on the screen (without audio) and are instructed to choose which of the objects goes with it. There is no feedback for the responses. 
+
+### Analysis Plan
+
+*Data Pre-processing* We will exclude observations from our analyses if participants fail to get the auditory attention check correct. Since participants' responses were free text, responses will be evaluated with a case-insensitive regex pattern. 
+
+We will assess two key dependent measures: 
+
+1. Sampling choices, specifically whether or not they choose ambiguous object-label pairs to learn from. We will fit the same logistic mixed-effects model used in Experiment S1, specified as follows: 
+  ```
+  ambiguous selection ~ 1 + condition + (1 | participant) + (1 | item)
+  ```
+
+2. Comparison of test accuracy before and after sampling. We will fit the same logistic mixed-effects model used in Experiment S1, specified as follows: 
+  ```
+  correct choice ∼ test block × item type × condition + 
+  (1 + test block × item type | participant) + (1 | item)
+  ```
+### Differences from Original Study
+
+1. We will be adding two additional Sampling-Test cycles, adding four additional blocks to the original experiment. 
+2. In the orignal study, Experiment S1 was conducted in-person and participants for Experiment 1 were recruited via MTurk. We will be recruiting participants from an undegraduate SONA pool and is run online. 
+
+### Methods Addendum (Post Data Collection)
+
+You can comment this section out prior to final report with data collection.
+
+#### Actual Sample
+  Sample size, demographics, data exclusions based on rules spelled out in analysis plan
+
+#### Differences from pre-data collection methods plan
+  Any differences from what was described as the original plan, or “none”.
+
+
+## Results
+
+
+### Data preparation
+
+Data preparation following the analysis plan.
+	
+```{r include=F}
+#### Load Relevant Libraries and Functions
+
+# run once
+# install.packages(c('tidyverse', 'lme4', 'here', 'AICcmodavg'))
+
+library(lme4)
+library(here)
+library(tidyverse)
+library(AICcmodavg) 
+```
+
+
+``` {r}
+#### Import data
+read_path  <- here::here("..", "data")
+d <- read.csv(file.path(read_path, "Zettersten2020_replication_preprocessed_data.csv"))
+
+#### Data exclusion / filtering
+audio_attncheck <- d |>
+  filter(trial_type == "survey-html-form") |>
+  mutate(
+    response = str_trim(str_to_lower(response)),
+    correct    = response %in% c("apple", "ball")
+  )
+
+exclude_participants <- audio_attncheck |>
+  filter(!correct) |>
+  distinct(subject_id) |>
+  pull(subject_id)
+
+exclude_participants
+
+d_withoutexclusions <- d
+
+d <- d |>
+  filter(!subject_id %in% exclude_participants)
+#### Prepare data for analysis - create columns etc.
+```
+
+
+### Confirmatory analysis
+
+```{r}
+# sampling phase: Descriptives
+active_sampling_bysubject <- d %>%
+  filter(trial_type == "sampling" & round_condition == "active") %>%
+  group_by(subject_id, round_condition) %>%
+  summarize(
+    prop_ambiguous = mean(chosen_item_condition == "ambiguous"),
+    .groups = "drop")
+
+active_sampling_summary <- active_sampling_bysubject %>%
+  group_by(round_condition) %>%
+  summarize(
+    N = n(),
+    mean_ambiguous = mean(prop_ambiguous),
+    sd_ambiguous = sd(prop_ambiguous),
+    ci_ambiguous = qt(0.975, N - 1) * sd_ambiguous / sqrt(N),
+    mean_ambiguous_lower_ci = mean_ambiguous - ci_ambiguous,
+    mean_ambiguous_upper_ci = mean_ambiguous + ci_ambiguous,
+    .groups = "drop")
+active_sampling_summary
+```
+
+```{r}
+# testing phase: descriptives 
+test_active_sampling <- d %>%
+  filter(trial_type == "comprehension_test", round_condition == "active") %>%
+  mutate(
+    correct = as.numeric(correct),
+    targetIsAmbiguousYN = ifelse(target_item_condition == "ambiguous", "yes", "no"),
+    targetIsAmbiguousC  = ifelse(target_item_condition == "ambiguous", 0.5, -0.5)
+    )
+
+test_accuracy_bysubject <- test_active_sampling %>%
+  group_by(subject_id) %>%
+  summarize(accuracy = mean(correct, na.rm = TRUE), .groups = "drop")
+
+test_accuracy_bysubject_byitem <- test_active_sampling %>%
+  group_by(subject_id, targetIsAmbiguousYN) %>%
+  summarize(accuracy = mean(correct, na.rm = TRUE), .groups = "drop")
+
+test_accuracy_bysubject_summary <- test_accuracy_bysubject %>%
+  summarize(
+    N = n(),
+    prop_correct = mean(accuracy, na.rm = TRUE),
+    ci = qt(0.975, N - 1) * sd(accuracy, na.rm = TRUE) / sqrt(N),
+    prop_correct_lower_ci = prop_correct - ci,
+    prop_correct_upper_ci = prop_correct + ci) %>%
+  select(-ci)
+test_accuracy_bysubject_summary
+
+
+M <- n_distinct(test_accuracy_bysubject_byitem$targetIsAmbiguousYN)  
+grand_mean <- mean(test_accuracy_bysubject_byitem$accuracy)
+
+test_accuracy_bysubject_byitem_summary <- test_accuracy_bysubject_byitem %>%
+  group_by(subject_id) %>%
+  mutate(accuracy_norm = accuracy - mean(accuracy) + grand_mean) %>%
+  group_by(targetIsAmbiguousYN) %>%
+  summarize(
+    N = n(),
+    se = sd(accuracy_norm) * sqrt(M / (M - 1)) / sqrt(N),
+    ci = qt(0.975, N - 1) * se,
+    accuracy = mean(accuracy),
+    .groups = "drop") %>%
+  mutate(lower_ci = accuracy - ci,
+         upper_ci = accuracy + ci) %>%
+  select(-se, -ci)
+test_accuracy_bysubject_byitem_summary
+```
+
+The analyses as specified in the analysis plan.  
+```{r}
+# sampling choices logistics mixed effects regression
+d <- d %>%
+  mutate(ambiguous_selection = ifelse(chosen_item_condition == "ambiguous", 1, 0))
+
+# participant = subject_id; item = chosen_image
+sampling_choice_model <- glmer(ambiguous_selection ~ 1 + (1|subject_id) + (1|chosen_image),
+               data = filter(d, trial_type == "sampling" & round_condition == "active"),
+               family = binomial,
+               control = glmerControl(optimizer = "bobyqa", check.conv.singular = "ignore"))
+summary(sampling_choice_model)
+confint(sampling_choice_model, parm = "(Intercept)", method = "Wald")
+
+wilcox.test(active_sampling_bysubject$prop_ambiguous, mu = 0.5)
+```
+
+```{r}
+# test accuracy against chance  
+test_active_sampling$offset.125 <- 1/8
+test_accuracy_againstchance <- glmer(correct ~ offset(qlogis(offset.125)) + (1|subject_id) + (1|target_word),
+                       data = test_active_sampling, family = binomial,
+                       control = glmerControl(optimizer = "bobyqa"))
+summary(test_accuracy_againstchance)
+
+# test accuracy comparing ambiguous vs disambiguated items
+test_accuracy_items_model <- glmer(correct ~ 1 + targetIsAmbiguousC +
+                       (1 + targetIsAmbiguousC|subject_id) + (1|target_word),
+                     data = test_active_sampling, family = binomial,
+                     control = glmerControl(optimizer = "bobyqa"))
+summary(test_accuracy_items_model)
+confint(test_accuracy_items_model, parm = "beta_", method = "Wald")
+```
+
+Figures
+```{r}
+# Figure 3a
+model_prediction_sampling <- data.frame(ambiguity_condition = "ambiguous")
+predicted_y <- predictSE(sampling_choice_model, model_prediction_sampling, type = "response")
+model_prediction_sampling <- model_prediction_sampling %>%
+  mutate(
+    prop_ambiguous = predicted_y$fit,
+    prop_ambiguous_lower_ci = predicted_y$fit - 1.96 * predicted_y$se.fit,
+    prop_ambiguous_upper_ci = predicted_y$fit + 1.96 * predicted_y$se.fit)
+
+sampling_figure <- ggplot(model_prediction_sampling,   
+                          aes(x = 'Experiment 1', y = prop_ambiguous)) +
+  geom_bar(stat = "identity", linewidth = 2.5, width = 0.5) +
+  geom_dotplot(data = active_sampling_bysubject, aes(y = prop_ambiguous),
+               binaxis = "y", stackdir = "center", alpha = 0.5, dotsize = 0.6) +
+  geom_errorbar(aes(ymin = prop_ambiguous_lower_ci, ymax = prop_ambiguous_upper_ci),width = 0.1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted")+ # chance 50%
+  ylab("Probability of Ambiguous Selection") +
+  theme_classic() +
+  theme(legend.position = "none")
+sampling_figure
+
+```
+
+
+
+```{r}
+# Figure 3b: Relationship between choosing more ambiguous items and test accuracy in Experiment 
+samplingChoice_test_bysubject_summary <- active_sampling_bysubject %>%
+  left_join(test_accuracy_bysubject, by = "subject_id")
+
+cor.test(samplingChoice_test_bysubject_summary$accuracy, samplingChoice_test_bysubject_summary$prop_ambiguous)
+
+p_exp1_sampling_test <- ggplot(samplingChoice_test_bysubject_summary, aes(prop_ambiguous, accuracy)) +
+  geom_violin(aes(group = prop_ambiguous), color = "#E41A1C", draw_quantiles = 0.5) +
+  geom_dotplot(aes(group = prop_ambiguous), fill = "#E41A1C", color = "#E41A1C",
+               alpha = 0.6, binaxis = "y", stackdir = "center", dotsize = 0.8) +
+  geom_smooth(method = "lm", color = "black", fill = "#4B0082", alpha = 0.3) +
+  theme_classic() +
+  ylab("Test Accuracy") +
+  xlab("Probability of Ambiguous Selection")
+p_exp1_sampling_test
+```
+
+*Side-by-side graph with original graph is ideal here*
+
+### Exploratory analyses
+
+Any follow-up analyses desired (not required).  
+
+## Discussion
+
+### Summary of Replication Attempt
+
+Open the discussion section with a paragraph summarizing the primary result from the confirmatory analysis and the assessment of whether it replicated, partially replicated, or failed to replicate the original result.  
+
+### Commentary
+
+Add open-ended commentary (if any) reflecting (a) insights from follow-up exploratory analysis, (b) assessment of the meaning of the replication (or not) - e.g., for a failure to replicate, are the differences between original and present study ones that definitely, plausibly, or are unlikely to have been moderators of the result, and (c) discussion of any objections or challenges raised by the current and original authors about the replication attempt.  None of these need to be long.
+
