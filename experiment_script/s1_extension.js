@@ -9,9 +9,11 @@
 var jsPsych = initJsPsych({
 
   show_progress_bar: true,
-  // on_finish: function () {
-  //   jsPsych.data.displayData();
-  // },
+  // the DataPipe extension waits for the data to finish saving before calling this,
+  // so it is safe to send participants back to Prolific here
+  on_finish: function () {
+    window.location.href = "https://app.prolific.com/submissions/complete?cc=C1QA5Y80";
+  },
   // for datapipe   
   extensions: [
     {
@@ -27,7 +29,11 @@ var jsPsych = initJsPsych({
 });
 
 var subject_id = jsPsych.randomization.randomID(10);
-var sona_id = jsPsych.data.urlVariables()['sona_id']
+// Prolific passes these in the study URL: ?PROLIFIC_PID=...&STUDY_ID=...&SESSION_ID=...
+var urlVars = jsPsych.data.urlVariables();
+var prolific_id = urlVars['PROLIFIC_PID'];
+var study_id = urlVars['STUDY_ID'];
+var session_id = urlVars['SESSION_ID'];
 const instruction_format = (text) => `<div style="max-width: 50em; margin: 0 auto; text-align: left">${text}</div>`;
 const numBlocks = 2
 
@@ -391,7 +397,7 @@ function buildTimeline() {
     pages: [instruction_format(`
       <b>Thanks for participating!</b><br>
       <br>This is an experiment in which you were asked to learn words by keeping track of which words occurred with which aliens across time. We are interested in how people represent uncertainty and make decisions about what to learn next.<br>
-      <br>Please click <i>End Study</i> to submit your responses. Please wait for the screen to say "Done" before you close this tab.`)], 
+      <br>Please click <i>End Study</i> to submit your responses. Please do not close this tab. Once your responses are saved, you will be sent back to Prolific automatically.`)], 
     allow_backward: false, 
     show_clickable_nav: true, 
     button_label_next: "End Study"
@@ -420,7 +426,9 @@ async function createExperiment() {
   const condition = blockOrder[0] + "_" + blockOrder[1];
   jsPsych.data.addProperties({
     subject_id: subject_id,
-    sona_id: sona_id,
+    prolific_id: prolific_id,
+    study_id: study_id,
+    session_id: session_id,
     condition: condition,
     conditionIndex: conditionIndex,
     passiveCondition: passiveCondition,
