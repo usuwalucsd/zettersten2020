@@ -12,7 +12,7 @@ var jsPsych = initJsPsych({
   // the DataPipe extension waits for the data to finish saving before calling this,
   // so it is safe to send participants back to Prolific here
   on_finish: function () {
-    window.location.href = "https://app.prolific.com/submissions/complete?cc=C1QA5Y80";
+    window.location.href = "https://app.prolific.com/submissions/complete?cc=CGWO7QXQ";
   },
   // for datapipe   
   extensions: [
