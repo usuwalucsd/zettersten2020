@@ -12,18 +12,20 @@ format:
 
 ## Introduction
 
-Proposal: 
-
 Zettersten & Saffran (2020) use cross-situational learning tasks to understand how learners gather new information for word learning. What do people choose to learn when presented with an uncertainty of new words? Experiment 1 asked what sampling strategies people use for word learning. Specifically, they asked whether adults, when given information to sample from, choose information that reduces referential ambiguity. They found that adults chose ambiguous word-object pairs 62% of the time and that participants who sampled more ambiguous items performed better at test. 
 
 The current study has two central aims: 1) to replicate the findings from Experiment 1 using the same paradigm, 2) to extend the task design to address whether or not active sampling improves learning. Participants will complete two rounds of the cross situational learning task, each of which includes a training phase, sampling phase, and a test phase. One round will include an active sampling phase (identical to Experiment 1), and the other will include a passive sampling phase, in which the items to learn from are pre-determined. 
 
-
+Link to: 
+  - Project repository: https://github.com/usuwalucsd/zettersten2020
+  - Pre-registration: 
+  - Hosted Experiment: https://usuwalucsd.github.io/zettersten2020
+  
 ## Methods
 
 ### Power Analysis
 
-Original effect size, power analysis for samples to achieve 80%, 90%, 95% power to detect that effect size.  Considerations of feasibility for selecting planned sample size.
+
 ```{r}
 # run once 
 # install.packages(c("lme4", "lmerTest", "simr", 'pwr','tidyverse'))
@@ -44,7 +46,7 @@ pilot_people <- tibble(person = 1:28,
                        intercept = rnorm(28, 0.62, 0.75)) 
 pilot <- pilot_people |>
   cross_join(tibble(trial = 1:4)) |>
-  mutate(item = sample(1:8, n(), replace = TRUE),               # which of the 8 aliens was chosen
+  mutate(item = sample(1:8, n(), replace = TRUE),               # which of the 8 alien was chosen
          ambiguous = rbinom(n(), 1, plogis(intercept)))         # 1 = chose an ambiguous alien
 
 pilot_fit <- glmer(ambiguous ~ 1 + (1 | person) + (1 | item), data = pilot, family = binomial)
@@ -79,8 +81,10 @@ ggplot(power_curve_summary, aes(x = nlevels, y = mean*100)) +
   geom_hline(yintercept = c(80, 90, 95), linetype = "dashed",  color='grey') +
   geom_line() +
   ylim(0, 100) +
-  labs(x = "Number of participants", y = "Power")
+  labs(x = "Number of participants", y = "Power") 
 ```
+
+The original paper (N = 28) reported b = 0.62 for Experiment 1 for their sampling. We estimated power by simulation with a logistic mixed-effects model that tested participants’ likelihood of sampling ambiguous items. Since the authors of original study were able to replicate this finding in a followup study (as reported in their Supplement), we planned for the same effect with 90% power, which requires 45 participants -- this is achievable within the bounds of this course. The original study had 75% power to detect the effect. A non-significant result would tell us whether the effect is as large as the original study could have detected. It would not be able to tell whether there is a smaller effect. 
 
 
 ```{r}
@@ -139,21 +143,18 @@ ggplot(power_curve_summary, aes(x = nlevels, y = mean*100)) +
 
 ```
 
-
-
-
 ### Planned Sample
 
-Participants will be university undergraduates and be recruited via the UC San Diego SONA systems. Participants will be given course credits for participation. This is an online study designed in jsPsych. The exclusion criteria include  1) if they do not pass both the questions in the auditory attention checks, which includes listening to two recordings of a familiar English word (“apple” and “ball”) and typing out the word into a free response text box. For this, we will convert the responses to lower case check their responses, 2) Only native English speakers will be included in the sample. Participants who answer ‘no’ to the demographic question “Is English your first/primary language?” will be excluded. We do not collect partial data, participants who do not complete the experiment will also not be included. 
+Based on the power analysis, I planned to collect 45 participants to achieve 90% power. Participants will be university undergraduates and be recruited via the UC San Diego SONA systems. Participants will be given course credits for participation. This is an online study designed in jsPsych. The exclusion criteria include  1) if they do not pass both the questions in the auditory attention checks, which includes listening to two recordings of a familiar English word (“apple” and “ball”) and typing out the word into a free response text box. For this, we will convert the responses to lower case check their responses, 2) Only native English speakers will be included in the sample. Participants who answer ‘no’ to the demographic question “Is English your first/primary language?” will be excluded. We do not collect partial data, participants who do not complete the experiment will also not be included. 
 
 ### Materials
 The stimuli consists of 16 novel word and 16 objects (images). Half of them are identical to those used in the original study, which consists of the following – “The objects were eight images of novel ‘alien’ creatures used in previous studies (Partridge et al., 2015). Eight novel words (beppo, finna, guffi, kita, noopy, manu, sibu, tesser) were recorded by a female native speaker of English and normalized in duration and average loudness. The association between each label and its target referent and the roles of the stimuli within a condition were randomized across participants. The stimuli were presented using jsPsych (de Leeuw, 2015). All stimuli and experimental scripts for Experiment 1 and all subsequent experiments can be viewed on the Open Science Framework (OSF) (https://osf.io/udmvh/).” The other eight images and novel words (biffer, deela, leemu, pahvy, roozer, soma, tibble, zeevo) not included in the original study were provided by the author that follow the same criteria.
 
-For this project, the experiment will be re-implemented using the latest version of jsPsych 8. 
+The currernt experiment will be re-implemented using the latest version of jsPsych 8. 
 
 ### Procedure	
 
-The web experiment will be hosted on Github Pages and data will be collected to a Google Drive using the DataPipe plugin. The URL for the experiment will be available once the participant signs up for the study on SONA. 
+The web experiment will be hosted on Github Pages. The URL for the experiment will be available once the participant signs up for the study on SONA. 
 
 In this experiment, participants will learn 16 novel object-label associations across two blocks. First, participants complete an auditory attention check, which includes two audio recordings (apple, ball). Second, participants complete a short demographic survey (age, gender, English as first/primary language, (if not English) first/primary language, second language, any other spoken languages). Participants then complete two blocks, in each of which they learn 8 novel words. The label and target referent associations are randomized for each participant. In one block, participants get an active sampling phase to learn associations, and in the other get a passive sampling phase. They are instructed that they will learn the names of two sets of aliens across the experiment. The design of this experiment will closely follow the original study, such that each block consists of the following three phases in this order: 
 
@@ -164,20 +165,9 @@ In the active sampling trials, participants are instructed to choose one of the 
 
 *Test Phase* To determine whether or not each object-label association was learned, participants complete 8 trials of an 8-AFC recognition test. All object-label associations are tested in a random order. In each trial, the 8 objects appear on the screen in a random order for the participants to select from. Participants see the label on the screen (without audio) and are instructed to choose which of the objects goes with it. There is no feedback for the responses. 
 
-
 ### Analysis Plan
 
-*Data Pre-processing* 
-The data pre-processing includes: 
-  1. anonymizing participants (removing personal IDs, SONA/prolific ids)
-  2. removing rows from the raw jspsych csv: instructions
-  3. adding the expected_word_exclusion column for the auditory attention check trials (audio file name is the word played on the attention check)
-  4. extracting columns age, gender,L1_english (whether their first languuage is english), L1_non_enlgish (what their first language is if not english), L2 (second language), other_langs(any other languages spoken) from the demographics survey
-  5. adding ambiguous_selection column: trial_type == "sampling" & chosen_item_condition == "ambiguous" ~ 1, trial_type == "sampling"~ 0
-  6. adding correct_choice column: as.numeric(correct) for the trials in the test phase
-  7. remove columns for readability: success, timeout, failed_images, failed_audio, failed_video from the csv (jspsych default columns not required for analysis)
-
-*Exclusion Crtiteria* We will exclude observations from our analyses if participants fail to get the auditory attention check correct. Participants must get both attention check questions correctly in order to be included in the main samplie. Since participants' responses were free text, responses will be evaluated with a case-insensitive regex pattern. Additionally, only native English speakers will be included in the sample. Participants who answer ‘no’ to the demographic question “Is English your first/primary language?” will be excluded.
+Prior to our analyis, we plan to exclude observations from our main analyses if 1) participants fail to get both the auditory attention check correct. Since participants' responses were free text, responses will be evaluated with a case-insensitive regex pattern, and 2) only native English speakers will be included in the sample. Participants who answer ‘no’ to the self-reported demographic question “Is English your first/primary language?” will be excluded.
 
 *Confirmatory Analyses* The main confirmatory analyses are the same models used in Experiment 1 in Zettersten & Saffran (2020), specified as follows: 
 
@@ -189,47 +179,53 @@ The data pre-processing includes:
 
 2. Overall test accuracy against chance:"a logistic-mixed effects model including by participant and by-item random intercepts and specifying an offset corresponding to the logit of chance performance”
 
-  ```
-  correct choice ~ 1 + offset(logit(1/8)) + (1 | participant) + (1 | item)
-  ```
+    ```
+    correct choice ~ 1 + offset(logit(1/8)) + (1 | participant) + (1 | item)
+    ```
 
 3. Test accuracy between item type (disambiguated vs ambiguous): “To compare accuracy for items that remained ambiguous during training to accuracy for items disambiguated during training, we fit a logistic mixed-effects model predicting trial-by-trial accuracy from item type (centered; ambiguous=0.5; disambiguated = −0.5), including by-participant and by-item random intercepts and a by-participant random slope for item type. We specified the model as follows:"
-  ```
-  correct choice ∼ 1 + item type + ( 1 + item type | participant) + ( 1 | item)
-  ```
+    ```
+    correct choice ∼ 1 + item type + ( 1 + item type | participant) + ( 1 | item)
+    ```
 
 *Exploratory Analyses* There are two exploratory analyses to investigate whether or not active sampling helps learning new words. 
 1. Test performance difference between active and passive condition: to test whether or not the active sampling is helping learning, we compare the test performance between the active and passive sampling rounds
 
-  ```
-   correct ~ round_condition + (1 + round_condition | subject_id) + (1 + round_condition | target_word),
-  ```
+    ```
+     correct ~ round_condition + (1 + round_condition | subject_id) + (1 + round_condition | target_word),
+    ```
 
 2. Test performance difference between active, passive max informative, passive min informative, passive min informative conditions
 
 ### Differences from Original Study
 
-1. In the original study, the full experiment only included one block with a training phase, active sampling phase, and a test phase. The current study extends the design to include a second block with the same structure, where participants get a passive sampling phase to learn object-label associations.
+In the original study, Experiment 1 included one block with a training phase, active sampling phase, and a test phase, where participants learned a total of 8 novel words. The current study extends the design to include a second block with the same structure, where participants get a passive sampling phase to learn object-label associations. Participants, hence, learn a total of 16 novel word-label associations throughout the experiment. 
 
-2. Participants were recruited from MTurk, whereas our sample include participants recruited via SONA systems and prolific. 
+2. Though not a key difference, participants were recruited from Prolific for the current study and Amazon MTurk for the original. 
 
 ### Methods Addendum (Post Data Collection)
 
-You can comment this section out prior to final report with data collection.
-
 #### Actual Sample
-  Sample size, demographics, data exclusions based on rules spelled out in analysis plan
+The actual sample included 44 adults with US-based IP addresses recruited via Prolific(*M*~Age~(*SD*) = 34.75(10.33), 20 women, 24 men). All participant's first/primary language was English and were compensated at a $15/hr rate for completing the study. An additional 11 participants were excluded (as specified in the analysis plan): nine for for failing the auditory attention check and 2 for indicating that English was not their primary language in the demographics questionnaire. One participant completed the study twice, so observations from their second attempt were excluded. 
 
 #### Differences from pre-data collection methods plan
-  Any differences from what was described as the original plan, or “none”.
 
+Participants were recruited from Prolific instead of the UCSD SONA systems as originally proposed. We collected data on Prolific in three separate batches due to a technical difficulty. Due to this, one participant was recruited in two batches and completed the study twice. We excluded observations of their second attempt. This exclusion criteria was not specified in the analysis plan. 
 
 ## Results
 
-
 ### Data preparation
 
-Data preparation following the analysis plan.
+*Data Pre-processing* 
+Prior to analysis, we compile and preprocess the data files for the following: 
+- Removing participants' data that revoked consent (from the Prolific demographics files, include only the participants whose Status == APPROVED)
+- Extracting self-reported demographics columns from the survey which includes age, gender,L1_english (whether their first languuage is English), L1_non_enlgish (what their first language is if not English), L2 (second language), other_langs(any other languages spoken)
+- Removing rows from the raw jspsych csv: trial_type == instructions 
+- Remove columns for readability and anonymizing participants: success, timeout, failed_images, failed_audio, failed_video, study_id, session_id prolific_id, sona_id from the csv (jspsych default columns not required for analysis)
+- Adding the expected_word_exclusion column for the auditory attention check trials (audio file name is the word played on the attention check)
+- Adding ambiguous_selection column: trial_type == "sampling" & chosen_item_condition == "ambiguous" ~ 1, trial_type == "sampling"~ 0
+- Adding correct_choice column: as.numeric(correct) for the trials in the test phase
+
 	
 ```{r include=F}
 #### Load Relevant Libraries and Functions
@@ -248,6 +244,9 @@ library(AICcmodavg)
 #### Import data
 read_path  <- here::here("..", "data")
 d <- read.csv(file.path(read_path, "Zettersten2020_replication_preprocessed_data.csv"))
+d <- d |>
+  filter(data_from == 'full sample')
+
 
 #### Exclusion Criteria
 audio_attncheck <- d |>
@@ -276,8 +275,6 @@ tibble(
   n = c(length(exclude_attncheck), length(exclude_L1), length(exclude_participants))
 )
 
-
-
 # df without exclusions
 d_withoutexclusions <- d
 
@@ -287,11 +284,28 @@ d <- d |>
 
 ```
 
+```{r}
+### demographics report 
+
+demographics <- d |>
+  distinct(subject_id, .keep_all = TRUE) |>
+  mutate(gender = str_trim(str_to_lower(gender))) |>
+  summarise(
+    n        = n(),
+    mean_age = mean(age, na.rm = TRUE),
+    sd_age   = sd(age, na.rm = TRUE),
+    n_women  = sum(gender %in% c("women", "woman", "female", "f", "w"), na.rm = TRUE),
+    n_men    = sum(gender %in% c("man", "men", "male", "m"), na.rm = TRUE)
+  )
+
+demographics
+
+```
 
 ### Confirmatory analysis
 
 ```{r}
-# Descriptives
+# DESCRIPTIVES
 
 # active sampling means 
 active_sampling_bysubject <- d %>%
@@ -402,7 +416,6 @@ confint(test_accuracy_items_model, parm = "beta_", method = "Wald")
 
 Figures
 ```{r}
-# Figure 3a from the original paper: "Proportion of more ambiguous items selected in Experiment 1. Error bar represents the 95% CI of the model predictions"
 model_prediction_sampling <- data.frame(ambiguity_condition = "ambiguous")
 predicted_y <- predictSE(sampling_choice_model, model_prediction_sampling, type = "response")
 model_prediction_sampling <- model_prediction_sampling %>%
@@ -413,50 +426,84 @@ model_prediction_sampling <- model_prediction_sampling %>%
     prop_ambiguous_lower_ci = predicted_y$fit - 1.96 * predicted_y$se.fit,
     prop_ambiguous_upper_ci = predicted_y$fit + 1.96 * predicted_y$se.fit)
 
-sampling_figure <- ggplot(model_prediction_sampling,   
-                          aes(x = 'Experiment 1', y = prop_ambiguous)) +
-  geom_bar(stat = "identity", linewidth = 2.5, width = 0.5) +
-  geom_dotplot(data = active_sampling_bysubject, aes(y = prop_ambiguous),
-               binaxis = "y", stackdir = "center", alpha = 0.5, dotsize = 0.6) +
-  geom_errorbar(aes(ymin = prop_ambiguous_lower_ci, ymax = prop_ambiguous_upper_ci),width = 0.1) +
-  geom_hline(yintercept = 0.5, linetype = "dotted")+ # chance 50%
-  ylab("Probability of Ambiguous Selection") +
-  theme_classic() +
-  theme(legend.position = "none")
+# Figure 3a from the original paper: "Proportion of more ambiguous items selected in Experiment 1. Error bar represents the 95% CI of the model predictions"
+sampling_figure <- ggplot(model_prediction_sampling,
+                          aes(x = "Experiment 1", y = prop_ambiguous)) +
+  geom_bar(stat = "identity", linewidth = 2.5, width = 0.5,
+           fill = "white", color = "#66C2A5") +
+  geom_dotplot(data = active_sampling_bysubject,
+               aes(x = "Experiment 1", y = prop_ambiguous),
+               fill = "#66C2A5", color = "#66C2A5",
+               binaxis = "y", stackdir = "center", alpha = 0.5, dotsize = 0.6, stroke = 0) +
+  geom_errorbar(aes(ymin = prop_ambiguous_lower_ci, ymax = prop_ambiguous_upper_ci),
+                width = 0, linewidth = 1.2, color = "#66C2A5") +
+  geom_hline(yintercept = 0.5, linetype = "dotted", linewidth = 0.3) +   # chance 50%
+  ylab("Probability of \nAmbiguous Selection") +
+  scale_y_continuous(breaks = c(0, 0.2, 0.4, 0.6, 0.8, 1), limits = c(0, 1.08)) +
+  scale_x_discrete(name = "Experiment 1") +
+  theme_classic(base_size = 24) +
+  theme(
+    legend.position = "none",
+    axis.text.x     = element_blank(),
+    axis.text.y     = element_text(color = "grey30"),
+    axis.title.x    = element_text(margin = margin(t = 30))
+  )
 sampling_figure
 
+ggsave("../figures/exp1_active_sampling_choices.png", sampling_figure, width = 5, height = 6.5, dpi = 300)
 ```
 
-
-
 ```{r}
-# Figure 3b from the original paper: "Relationship between choosing more ambiguous items and test accuracy in Experiment. Dots and violin plots represent the distribution of individual participants’ test accuracy. Error bands represent 95% CIs."
+# Figure 3b from the original paper: "Relationship between choosing more ambiguous items and test accuracy in Experiment. Dots and violin plots represent the distribution of individual participants' test accuracy. Error bands represent 95% CIs."
 samplingChoice_test_bysubject_summary <- active_sampling_bysubject %>%
   left_join(test_accuracy_bysubject, by = "subject_id")
 
 cor.test(samplingChoice_test_bysubject_summary$accuracy, samplingChoice_test_bysubject_summary$prop_ambiguous)
 
 p_exp1_sampling_test <- ggplot(samplingChoice_test_bysubject_summary, aes(prop_ambiguous, accuracy)) +
-  geom_violin(aes(group = prop_ambiguous), color = "#E41A1C", draw_quantiles = 0.5) +
-  geom_dotplot(aes(group = prop_ambiguous), fill = "#E41A1C", color = "#E41A1C",
-               alpha = 0.6, binaxis = "y", stackdir = "center", dotsize = 0.8) +
-  geom_smooth(method = "lm", color = "black", fill = "#4B0082", alpha = 0.3) +
-  theme_classic() +
+  geom_violin(aes(group = prop_ambiguous), color = "#4DAF4A", draw_quantiles = 0.5, linewidth = 0.4) +
+  geom_dotplot(aes(group = prop_ambiguous), fill = "#4DAF4A", color = "#4DAF4A",
+               alpha = 0.6, binaxis = "y", stackdir = "center", dotsize = 0.6) +
+  geom_smooth(method = "lm", color = "black", fill = "#FF7F00", alpha = 0.3, linewidth = 0.7) +
+  scale_x_continuous(breaks = c(0.2, 0.4, 0.6, 0.8, 1)) +
+  scale_y_continuous(breaks = c(0, 0.2, 0.4, 0.6, 0.8, 1), limits = c(0, 1.08)) +
+  coord_cartesian(xlim = c(0.15, 1.1)) +
   ylab("Test Accuracy") +
-  xlab("Probability of Ambiguous Selection")
+  xlab("Probability of \nAmbiguous Selection") +
+  theme_classic(base_size = 24) +
+  theme(legend.position = "none",
+        axis.text = element_text(color = "grey30"))
 p_exp1_sampling_test
+ggsave("../figures/exp1_test_ambiguous_selection.png", p_exp1_sampling_test, width = 5, height = 6.5, dpi = 300)
 ```
+
 
 *Side-by-side graph with original graph is ideal here*
 
 ### Exploratory analyses
 ```{r}
-# center conditions, all three variations of the passive conditions are considered passive here 
 test_phase <- d %>%
-  filter(trial_type == "comprehension_test") |>
-  mutate(
-   condition_centered = ifelse(round_condition == "active", 0.5, -0.5)
-  )
+  filter(trial_type == "comprehension_test")
+
+# descriptives by condition
+test_phase_summary <- test_phase |> 
+  group_by(subject_id, round_condition) |>
+  summarize(accuracy = mean(correct), .groups = "drop") |>
+  group_by(round_condition) |>
+  summarize(N = n(),
+            M = mean(accuracy) * 100,
+            ci = qt(0.975, N - 1) * sd(accuracy) / sqrt(N) * 100,
+            lower = M - ci, upper = M + ci)
+
+test_phase_summary
+```
+
+
+```{r}
+test_phase <- test_phase |>
+  # center conditions, all three variations of the passive conditions are considered passive here 
+   mutate(
+    condition_centered = ifelse(round_condition == "active", 0.5, -0.5)) 
 
 # Exploratory analyses 1: model predicting test accuracy based on whether the word was learned in an active sampling round or a passive sampling round.
 test_accuracy_samplingtype_model <- glmer(
@@ -479,11 +526,12 @@ summary(test_accuracy_allsamplingtypes_model)
 
 ```
 
-
 ## Discussion
 
-### Summary of Replication Attempt
 
+### Summary of Replication Attempt
+           
+In this study, we ran an extended version of Experiment 1 from the original paper by Zettersten & Saffran (2020). Their key finding from this experiment was that adults preferentially sample ambiguous items more compared to disambiguated items. We were unable to replicate this finding -- participants in our study did not sample ambiguous items more than chance. 
 Open the discussion section with a paragraph summarizing the primary result from the confirmatory analysis and the assessment of whether it replicated, partially replicated, or failed to replicate the original result.  
 
 ### Commentary
