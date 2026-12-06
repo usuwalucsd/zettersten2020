@@ -61,3 +61,4 @@ rsconnect/
 .Rproj.user
 data/raw_data/compile_raw.R
 data/raw_data/raw_data.Rproj
+/data/raw_data
