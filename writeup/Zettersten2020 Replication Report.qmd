@@ -18,13 +18,12 @@ The current study has two central aims: 1) to replicate the findings from Experi
 
 Link to: 
   - Project repository: https://github.com/usuwalucsd/zettersten2020
-  - Pre-registration: 
+  - Pre-registration writeup: https://docs.google.com/document/d/1LTBOgrgpE2fOtxzIwFlSdU2Eongnjh6aLB-6a2NzHiI/edit?usp=sharing
   - Hosted Experiment: https://usuwalucsd.github.io/zettersten2020
   
 ## Methods
 
 ### Power Analysis
-
 
 ```{r}
 # run once 
@@ -68,7 +67,7 @@ simr_curve <- powerCurve(bigger_fit, test = fixed("(Intercept)", "z"), along = "
 simr_curve
 plot(simr_curve)
 
-# samples to achiece 80%, 90%, and 95% power
+# samples to achieve 80%, 90%, and 95% power
 power_curve_summary <- summary(simr_curve)
 power_curve_summary
 
@@ -95,7 +94,7 @@ set.seed(10)
 # Step 1: one fake dataset with 28 people, 2 rounds (active, passive) and 8 test trials
 # per round, the same design as the active/passive version, and the model fit to it
 
-# here: qlogis turns the probabilities in into log odds which is what the logistic model scales are based on 
+# here: qlogis turns the probabilities into log odds which is what the logistic model scales are based on 
 pilot_people <- tibble(person = 1:28,
                        intercept = rnorm(28, qlogis(0.825), 0.75),  # average accuracy 28 participants (original number of participants)
                        slope = rnorm(28, qlogis(0.85) - qlogis(0.80), 0.50))  # active advantage
@@ -150,7 +149,7 @@ Based on the power analysis, I planned to collect 45 participants to achieve 90%
 ### Materials
 The stimuli consists of 16 novel word and 16 objects (images). Half of them are identical to those used in the original study, which consists of the following – “The objects were eight images of novel ‘alien’ creatures used in previous studies (Partridge et al., 2015). Eight novel words (beppo, finna, guffi, kita, noopy, manu, sibu, tesser) were recorded by a female native speaker of English and normalized in duration and average loudness. The association between each label and its target referent and the roles of the stimuli within a condition were randomized across participants. The stimuli were presented using jsPsych (de Leeuw, 2015). All stimuli and experimental scripts for Experiment 1 and all subsequent experiments can be viewed on the Open Science Framework (OSF) (https://osf.io/udmvh/).” The other eight images and novel words (biffer, deela, leemu, pahvy, roozer, soma, tibble, zeevo) not included in the original study were provided by the author that follow the same criteria.
 
-The currernt experiment will be re-implemented using the latest version of jsPsych 8. 
+The current experiment will be re-implemented using the latest version of jsPsych 8. 
 
 ### Procedure	
 
@@ -201,12 +200,12 @@ Prior to our analyis, we plan to exclude observations from our main analyses if 
 
 In the original study, Experiment 1 included one block with a training phase, active sampling phase, and a test phase, where participants learned a total of 8 novel words. The current study extends the design to include a second block with the same structure, where participants get a passive sampling phase to learn object-label associations. Participants, hence, learn a total of 16 novel word-label associations throughout the experiment. 
 
-2. Though not a key difference, participants were recruited from Prolific for the current study and Amazon MTurk for the original. 
+Though not a key difference, participants were recruited from Prolific for the current study and Amazon MTurk for the original. 
 
 ### Methods Addendum (Post Data Collection)
 
 #### Actual Sample
-The actual sample included 44 adults with US-based IP addresses recruited via Prolific(*M*~Age~(*SD*) = 34.75(10.33), 20 women, 24 men). All participant's first/primary language was English and were compensated at a $15/hr rate for completing the study. An additional 11 participants were excluded (as specified in the analysis plan): nine for for failing the auditory attention check and 2 for indicating that English was not their primary language in the demographics questionnaire. One participant completed the study twice, so observations from their second attempt were excluded. 
+The actual sample included 43 adults with US-based IP addresses recruited via Prolific(*M*~Age~(*SD*) = 35.79(10.33), 20 women, 23 men). All participant's first/primary language was English and were compensated at a $15/hr rate for completing the study. An additional 11 participants were excluded (as specified in the analysis plan): nine for failing the auditory attention check and 2 for indicating that English was not their primary language in the demographics questionnaire. One participant completed the study twice, so observations from their second attempt were excluded. 
 
 #### Differences from pre-data collection methods plan
 
@@ -216,15 +215,14 @@ Participants were recruited from Prolific instead of the UCSD SONA systems as or
 
 ### Data preparation
 
-*Data Pre-processing* 
 Prior to analysis, we compile and preprocess the data files for the following: 
-- Removing participants' data that revoked consent (from the Prolific demographics files, include only the participants whose Status == APPROVED)
-- Extracting self-reported demographics columns from the survey which includes age, gender,L1_english (whether their first languuage is English), L1_non_enlgish (what their first language is if not English), L2 (second language), other_langs(any other languages spoken)
-- Removing rows from the raw jspsych csv: trial_type == instructions 
-- Remove columns for readability and anonymizing participants: success, timeout, failed_images, failed_audio, failed_video, study_id, session_id prolific_id, sona_id from the csv (jspsych default columns not required for analysis)
-- Adding the expected_word_exclusion column for the auditory attention check trials (audio file name is the word played on the attention check)
-- Adding ambiguous_selection column: trial_type == "sampling" & chosen_item_condition == "ambiguous" ~ 1, trial_type == "sampling"~ 0
-- Adding correct_choice column: as.numeric(correct) for the trials in the test phase
+  - Removing participants' data that revoked consent (from the Prolific demographics files, include only the participants whose Status == APPROVED)
+  - Extracting self-reported demographics columns from the survey which includes age, gender,L1_english (whether their first language is English), L1_non_enlgish (what their first language is if not English), L2 (second language), other_langs (any other languages spoken)
+  - Removing rows from the raw jsPsych csv: trial_type == instructions 
+  - Remove columns for readability and anonymizing participants: success, timeout, failed_images, failed_audio, failed_video, study_id, session_id prolific_id, sona_id from the csv (jspsych default columns not required for analysis)
+  - Adding the expected_word_exclusion column for the auditory attention check trials (audio file name is the word played on the attention check)
+  - Adding ambiguous_selection column: trial_type == "sampling" & chosen_item_condition == "ambiguous" ~ 1, trial_type == "sampling"~ 0
+  - Adding correct_choice column: as.numeric(correct) for the trials in the test phase
 
 	
 ```{r include=F}
@@ -282,7 +280,27 @@ d_withoutexclusions <- d
 d <- d |>
   filter(!subject_id %in% exclude_participants)
 
+# This exclusion was not specified in the analysis plan: since the data was collected in three separate batches in prolific, we want to check if there are any participants who completed the experiment more than once. We will exclude all observations except the first attempt at the experiment for participants who completed the experiment more than once 
+
+# each participant should have 76 rows; more than that means they did the study more than once
+participant_repeated_exp <- d |>
+  count(subject_id) |>
+  filter(n > 76) |>
+  pull(subject_id)
+
+cat("Participant(s) that completed the experiment more than once:",
+    participant_repeated_exp, "\n")
+
+# for each participant, keep the 76 rows that were created first
+d <- d |>
+mutate(created = as.POSIXct(created, format = "%Y-%m-%d %H:%M:%S")) |>
+  group_by(subject_id) |>
+  arrange(created, trial_index, .by_group = TRUE) |>
+  slice_head(n = 76) |>
+  ungroup()
+
 ```
+
 
 ```{r}
 ### demographics report 
@@ -381,7 +399,7 @@ test_accuracy_bysubject_byitem_summary <- test_accuracy_bysubject_byitem %>%
 test_accuracy_bysubject_byitem_summary
 ```
 
-CONFIRMATORY ANALYSES: as specified in the analysis plan (Experiment 1 results in original paper)
+The first confirmatory analysis we run (as specified in the analysis plan) is a logistics mixed effects model predicting the likelihood of the sampled item to be ambiguous in the active sampling phase, including random intercepts for subject and item type. We also run a Wilcoxon signed-rank test to test the robustness of the participants preferences to sampling an item thats ambiguous. 
 ```{r}
 # logistics mixed effects regression predicting sampling choices in the active sampling phase 
 
@@ -393,11 +411,14 @@ sampling_choice_model <- glmer(ambiguous_selection ~ 1 + (1|subject_id) + (1|cho
 summary(sampling_choice_model)
 confint(sampling_choice_model, parm = "(Intercept)", method = "Wald")
 
-wilcox.test(active_sampling_bysubject$prop_ambiguous, mu = 0.5)
+sampling_wilcox <- wilcox.test(active_sampling_bysubject$prop_ambiguous, mu = 0.5)
+sampling_wilcox
 ```
 
+Second, we run a generalized linear mixed effects regression model predicting test accuracy in the active sampling round against chance, with random intercepts for subject and item type. We also include an offset for chance performance. In addition, we also the run a logistic mixed effects model that predicts accuracy by item type with random intercepts for subject and item type as well as a random slope for item type by participant. 
+
 ```{r}
-# generalized linear mixed effects regression predicting test accyracy in the active samping round 
+# generalized linear mixed effects regression predicting test accuracy in the active sampling round 
 # test accuracy against chance  
 test_active_sampling$offset.125 <- 1/8
 test_accuracy_againstchance <- glmer(correct ~ offset(qlogis(offset.125)) + (1|subject_id) + (1|target_word),
@@ -414,7 +435,7 @@ summary(test_accuracy_items_model)
 confint(test_accuracy_items_model, parm = "beta_", method = "Wald")
 ```
 
-Figures
+
 ```{r}
 model_prediction_sampling <- data.frame(ambiguity_condition = "ambiguous")
 predicted_y <- predictSE(sampling_choice_model, model_prediction_sampling, type = "response")
@@ -479,11 +500,34 @@ ggsave("../figures/exp1_test_ambiguous_selection.png", p_exp1_sampling_test, wid
 
 
 *Side-by-side graph with original graph is ideal here*
+![Fig 3a, 3b: Experiment 1 from Zettersten & Saffran (2020)](https://raw.githubusercontent.com/mzettersten/crossAct/refs/heads/master/figures/exp1_sampling_test.png){width=60% fig-align="center"}
+![](https://raw.githubusercontent.com/usuwalucsd/zettersten2020/refs/heads/main/figures/exp1_active_sampling_choices.png)
+
+![](https://raw.githubusercontent.com/usuwalucsd/zettersten2020/refs/heads/main/figures/exp1_test_ambiguous_selection.png)
+
+
+![](https://raw.githubusercontent.com/usuwalucsd/zettersten2020/refs/heads/main/figures/exp1_test_ambiguous_selection.png)
+
+Replication Results
 
 ### Exploratory analyses
+
 ```{r}
 test_phase <- d %>%
-  filter(trial_type == "comprehension_test")
+  filter(trial_type == "comprehension_test") %>%
+  mutate(sampling_type = ifelse(round_condition == "active", "active", "passive"))
+
+# descriptives: active vs. passive
+test_phase_pooled_summary <- test_phase |>
+  group_by(subject_id, sampling_type) |>
+  summarize(accuracy = mean(correct), .groups = "drop") |>
+  group_by(sampling_type) |>
+  summarize(N = n(),
+            M = mean(accuracy) * 100,
+            ci = qt(0.975, N - 1) * sd(accuracy) / sqrt(N) * 100,
+            lower = M - ci, upper = M + ci)
+
+test_phase_pooled_summary
 
 # descriptives by condition
 test_phase_summary <- test_phase |> 
@@ -528,12 +572,43 @@ summary(test_accuracy_allsamplingtypes_model)
 
 ## Discussion
 
+## Summary of Replication Attempt
 
-### Summary of Replication Attempt
-           
-In this study, we ran an extended version of Experiment 1 from the original paper by Zettersten & Saffran (2020). Their key finding from this experiment was that adults preferentially sample ambiguous items more compared to disambiguated items. We were unable to replicate this finding -- participants in our study did not sample ambiguous items more than chance. 
-Open the discussion section with a paragraph summarizing the primary result from the confirmatory analysis and the assessment of whether it replicated, partially replicated, or failed to replicate the original result.  
+The current study was an extended version of Experiment 1, where participants completed a second round of learning 8 more novel words, without active sampling, but instead trials where items were pre-selected. 
+
+Zettersten and Saffran (2020) report their main finding: 
+> Participants were more likely to choose ambiguous items than disambiguated items, b = 0.62, Wald 95% CI = [0.06, 1.17], z = 2.16, p = 0.03. Participants chose an object from the ambiguous set on 62.5% (95% CI = [50.8%, 74.2%]) of trials. .. A Wilcoxon signed-rank test found that the distribution of ambiguous selections significantly diverged from chance, V = 152, p = 0.02.
+
+We were unable to replicate this finding. Participants chose ambiguous items on
+`r sprintf("%.1f", active_sampling_summary$mean_ambiguous * 100)`% (95% CI = [`r sprintf("%.1f", active_sampling_summary$mean_ambiguous_lower_ci * 100)`%, `r sprintf("%.1f", active_sampling_summary$mean_ambiguous_upper_ci * 100)`%]) of trials, which was not reliably above chance, *b* = `r sprintf("%.2f", fixef(sampling_choice_model)[1])`,Wald 95% CI = [`r sprintf("%.2f", confint(sampling_choice_model, parm = "(Intercept)", method = "Wald")[1])`, `r sprintf("%.2f", confint(sampling_choice_model, parm = "(Intercept)", method = "Wald")[2])`], *z* = `r sprintf("%.2f", coef(summary(sampling_choice_model))[1, "z value"])`, *p* = `r sprintf("%.2f", coef(summary(sampling_choice_model))[1, "Pr(>|z|)"])`. The distribution of ambiguous selections did not significantly diverge from chance, *V* = `r sampling_wilcox$statistic`, *p* = `r sprintf("%.2f", sampling_wilcox$p.value)`. 
+
+For test performance, the original paper's findings are: 
+> Overall, participants showed learning of the object-label pairs, accurately selecting the correct referent (M = 65.6%, 95% CI = [52.7%, 78.6%], chance=12.5%). Participants’ accuracy was significantly
+greater than chance in a logistic-mixed effects model including byparticipant and by-item random intercepts and specifying an offset corresponding to the logit of chance performance, z = 6.26, p < 0.001.
+
+> Accuracy for ambiguous items (M = 63.4%, 95% CI = [54.6%,
+72.2%]; corrected within-participants; Morey, 2008) was marginally
+lower than accuracy for items that were disambiguated during training (M = 67.9%, 95% CI=[59.1%, 76.6%]), z = −1.65, p = 0.10.
+
+Consistent with the original paper, we found that participants learned the word-label associations, (*M* = `r sprintf("%.1f", test_accuracy_bysubject_summary$prop_correct * 100)`%, 95% CI = [`r sprintf("%.1f", test_accuracy_bysubject_summary$prop_correct_lower_ci * 100)`%, `r sprintf("%.1f", test_accuracy_bysubject_summary$prop_correct_upper_ci * 100)`%], chance = 12.5%) and were also significantly greater than chance, *z* = `r sprintf("%.2f", coef(summary(test_accuracy_againstchance))[1, "z value"])`, *p* `r ifelse(coef(summary(test_accuracy_againstchance))[1, "Pr(>|z|)"] < .001, "< 0.001", paste("=", sprintf("%.2f", coef(summary(test_accuracy_againstchance))[1, "Pr(>|z|)"])))`. Similarly, we also found that participants did not have a difference in accuracy between ambiguous items (*M* = `r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$accuracy[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "yes"] * 100)`%, 95% CI = [`r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$lower_ci[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "yes"] * 100)`%, `r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$upper_ci[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "yes"] * 100)`%]) compared to disambiguated items (*M* = `r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$accuracy[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "no"] * 100)`%,
+95% CI = [`r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$lower_ci[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "no"] * 100)`%, `r sprintf("%.1f", test_accuracy_bysubject_byitem_summary$upper_ci[test_accuracy_bysubject_byitem_summary$target_is_ambiguous == "no"] * 100)`%]),
+but this difference was not significant,
+*z* = `r sprintf("%.2f", coef(summary(test_accuracy_items_model))["target_is_ambiguous_centered", "z value"])`,
+*p* = `r sprintf("%.2f", coef(summary(test_accuracy_items_model))["target_is_ambiguous_centered", "Pr(>|z|)"])`.
+
+
+In addition, participants performed similarly in the rounds where they actively sampled items
+(*M* = `r sprintf("%.1f", test_phase_pooled_summary$M[test_phase_pooled_summary$sampling_type == "active"])`%,
+95% CI = [`r sprintf("%.1f", test_phase_pooled_summary$lower[test_phase_pooled_summary$sampling_type == "active"])`%, `r sprintf("%.1f", test_phase_pooled_summary$upper[test_phase_pooled_summary$sampling_type == "active"])`%])
+and in the rounds where items were selected for them to learn from (passive round)
+(*M* = `r sprintf("%.1f", test_phase_pooled_summary$M[test_phase_pooled_summary$sampling_type == "passive"])`%,
+95% CI = [`r sprintf("%.1f", test_phase_pooled_summary$lower[test_phase_pooled_summary$sampling_type == "passive"])`%, `r sprintf("%.1f", test_phase_pooled_summary$upper[test_phase_pooled_summary$sampling_type == "passive"])`%]),
+*z* = `r sprintf("%.2f", coef(summary(test_accuracy_samplingtype_model))["condition_centered", "z value"])`,
+*p* = `r sprintf("%.2f", coef(summary(test_accuracy_samplingtype_model))["condition_centered", "Pr(>|z|)"])`,
+suggesting that active sampling did not improve learning in this task.
 
 ### Commentary
 
-Add open-ended commentary (if any) reflecting (a) insights from follow-up exploratory analysis, (b) assessment of the meaning of the replication (or not) - e.g., for a failure to replicate, are the differences between original and present study ones that definitely, plausibly, or are unlikely to have been moderators of the result, and (c) discussion of any objections or challenges raised by the current and original authors about the replication attempt.  None of these need to be long.
+The replication for sampling choices might have been due to the substantial changes we made to the original experiment design. Here, participants are learning twice as many novel word-label associations. This makes the task longer and requires for longer attention and more recall than the original. I believe this does not necessarily reflect on the effect reported in the original paper, but might be sensitive to the experiment demands. This finding was surprising in general because it was replicated by the authors as reported in their supplement. 
+ 
+The exploratory analysis did not show that active sampling helps with learning, given that participants performed similarly in both types of rounds. The main reason for this is very likely driven by being underpowered. I did a power analysis simulating the extended study which suggested that we would need around ~150 participants to detect the expected effect. 
