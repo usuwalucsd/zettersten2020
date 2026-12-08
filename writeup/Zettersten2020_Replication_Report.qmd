@@ -3,7 +3,7 @@ title: "Replication of Sampling to Learn Words by Zettersten & Saffran (2020, De
 author: "Urvi Suwal (usuwal@ucsd.edu)"
 date: "`r format(Sys.time(), '%B %d, %Y')`"
 format:
-  html:
+  pdf:
     toc: true
     toc_depth: 3
 ---
